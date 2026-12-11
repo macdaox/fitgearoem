@@ -1,3 +1,5 @@
+import { normalizeInquiryPhone } from "@/lib/inquiry-phone";
+
 export type InquiryPayload = {
   name: string;
   email: string;
@@ -46,6 +48,13 @@ export function validateInquiryPayload(input: unknown): { ok: true; data: Inquir
 
   if (!emailPattern.test(data.email)) {
     return { ok: false, message: "Please enter a valid email address." };
+  }
+
+  if ("whatsappRegion" in source) {
+    const phone = normalizeInquiryPhone(data.whatsapp, clean(source.whatsappRegion, 100));
+    if ("error" in phone) return { ok: false, message: phone.error };
+    data.whatsapp = phone.whatsapp;
+    data.country = phone.country;
   }
 
   const usesProductFields = "productCategory" in source || "productType" in source || "buyerType" in source;

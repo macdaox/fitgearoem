@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { MessageCircle, Send } from "lucide-react";
+import { PhoneCountryField } from "@/components/PhoneCountryField";
+import { normalizeInquiryPhone } from "@/lib/inquiry-phone";
 import { TrackedLink } from "@/components/TrackedLink";
 import { getWhatsAppHref } from "@/lib/site-data";
 import { identifyTikTokUser, trackTikTokEvent } from "@/lib/tiktok-events";
@@ -24,6 +26,7 @@ export function InquiryForm({
   const categoryOptions = [...new Set(categories.map((name) => name.trim()).filter(Boolean))];
   const [state, setState] = useState<SubmitState>("idle");
   const [message, setMessage] = useState("");
+  const [phoneFieldKey, setPhoneFieldKey] = useState(0);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -35,6 +38,9 @@ export function InquiryForm({
     const payload = Object.fromEntries(formData.entries());
 
     try {
+      const phone = normalizeInquiryPhone(String(payload.whatsapp ?? ""), String(payload.whatsappRegion ?? ""));
+      if ("error" in phone) throw new Error(phone.error);
+
       const response = await fetch("/api/inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -55,7 +61,7 @@ export function InquiryForm({
 
       identifyTikTokUser({
         email: formData.get("email"),
-        phone: formData.get("whatsapp")
+        phone: phone.whatsapp
       });
       trackTikTokEvent("SubmitForm", {
         form_name: "Wholesale Inquiry",
@@ -67,6 +73,7 @@ export function InquiryForm({
       });
 
       form.reset();
+      setPhoneFieldKey((key) => key + 1);
       setState("success");
       setMessage("Thank you. We have received your inquiry. You can also contact us directly on WhatsApp for a faster quote.");
     } catch (error) {
@@ -78,8 +85,11 @@ export function InquiryForm({
   return (
     <form onSubmit={handleSubmit} className={compact ? "grid gap-4" : "grid gap-4 rounded-[8px] bg-white p-5 shadow-soft sm:p-7"}>
       <div className="grid gap-4 md:grid-cols-2">
-        <Field label="Email" name="email" type="email" required />
-        <Field label="WhatsApp" name="whatsapp" />
+        <div className="md:col-span-2"><Field label="Email" name="email" type="email" required /></div>
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2 md:col-span-2">
+          <PhoneCountryField key={phoneFieldKey} />
+          <Field label="WhatsApp" name="whatsapp" type="tel" maxLength={80} />
+        </div>
         <SelectField label="Product Category" name="productCategory" defaultValue={initialCategory} options={[...new Set([...categoryOptions, "Other"])]} />
         <Field label="Product Type" name="productType" defaultValue={initialProductType} placeholder="e.g. Digital jump rope" maxLength={140} />
         <SelectField label="Buyer Type" name="buyerType" options={buyerTypes} />
@@ -143,7 +153,7 @@ function Field({
   defaultValue?: string;
 }) {
   return (
-    <label className="grid gap-2 text-sm font-medium text-graphite">
+    <label className="grid min-w-0 gap-2 text-sm font-medium text-graphite">
       {label}
       <input
         name={name}
@@ -154,7 +164,7 @@ function Field({
         pattern={pattern}
         maxLength={maxLength}
         defaultValue={defaultValue}
-        className="h-12 rounded-[8px] border border-line bg-white px-3 text-ink outline-none transition focus:border-ocean"
+        className="h-12 min-w-0 rounded-[8px] border border-line bg-white px-3 text-ink outline-none transition focus:border-ocean"
       />
     </label>
   );

@@ -16,6 +16,7 @@ export async function sendInquiryNotification(inquiry: InquiryPayload) {
     text: [
       `Email: ${inquiry.email}`,
       `WhatsApp: ${inquiry.whatsapp || "-"}`,
+      `Country / Region: ${inquiry.country || "-"}`,
       `Product Interest: ${inquiry.productInterest || "-"}`,
       `Product Category: ${inquiry.productCategory || "-"}`,
       `Product Type: ${inquiry.productType || "-"}`,

@@ -35,7 +35,7 @@ export default async function AdminInquiriesPage({
       return true;
     }
 
-    return [inquiry.email, inquiry.whatsapp, inquiry.message, inquiry.note]
+    return [inquiry.email, inquiry.whatsapp, inquiry.country, inquiry.message, inquiry.note]
       .filter(Boolean)
       .some((value) => value!.toLowerCase().includes(query));
   });
@@ -134,6 +134,7 @@ export default async function AdminInquiriesPage({
                 <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
                   <Field label="邮箱" value={inquiry.email} />
                   <Field label="WhatsApp" value={inquiry.whatsapp} />
+                  {inquiry.country ? <Field label="国家 / 地区" value={inquiry.country} /> : null}
                   {inquiry.productCategory ? <Field label="产品分类" value={inquiry.productCategory} /> : null}
                   {inquiry.productType ? <Field label="产品类型" value={inquiry.productType} /> : null}
                   {inquiry.buyerType ? <Field label="买家类型" value={inquiry.buyerType} /> : null}
