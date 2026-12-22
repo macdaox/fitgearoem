@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, X } from "lucide-react";
 import { InquiryForm } from "@/components/InquiryForm";
+import { mergeInquiryCategories } from "@/lib/seo";
 import type { SiteContent } from "@/lib/site-content";
 
 const tkBadges = ["Low MOQ", "OEM / ODM", "Fast Sample", "Factory Direct"];
@@ -106,7 +107,10 @@ export function TkLanding({ content }: { content: SiteContent }) {
                 <X size={20} />
               </button>
             </div>
-            <InquiryForm categories={content.homeProducts.categories.map(({ name }) => name)} />
+            <InquiryForm
+              categories={mergeInquiryCategories(content.homeProducts.categories.map(({ name }) => name))}
+              whatsappNumber={content.brand.whatsapp}
+            />
           </div>
         </div>
       ) : null}

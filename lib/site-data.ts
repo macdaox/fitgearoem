@@ -127,7 +127,10 @@ export function isInquiryStatus(status: string): status is InquiryStatus {
   return inquiryStatuses.includes(status as InquiryStatus);
 }
 
-export function getWhatsAppHref(message = "Hello, I would like to request a wholesale jump rope quote.", phoneNumber?: string) {
-  const number = phoneNumber || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "15551234567";
+export function getWhatsAppHref(
+  message = "Hello, I would like to request a wholesale OEM fitness equipment quote.",
+  phoneNumber?: string
+) {
+  const number = phoneNumber || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "8615618675393";
   return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }

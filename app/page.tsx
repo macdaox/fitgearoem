@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -26,18 +27,36 @@ import {
   Search,
   Truck,
   UsersRound,
-  Wrench,
+  Wrench
 } from "lucide-react";
-import { FooterSubscribeForm } from "@/components/FooterSubscribeForm";
 import { InquiryForm } from "@/components/InquiryForm";
-import { SiteHeader } from "@/components/SiteHeader";
+import { JsonLd } from "@/components/JsonLd";
 import { ScrollAnimations } from "@/components/ScrollAnimations";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
 import { TrackedLink } from "@/components/TrackedLink";
-import { getSiteContent, type HomeIconName, type SiteContent } from "@/lib/site-content";
 import { getProductCatalog } from "@/lib/product-catalog";
+import {
+  BUYER_GUIDES,
+  CORE_PRODUCT_LINES,
+  HOME_FAQS,
+  buildFaqJsonLd,
+  buildOrganizationJsonLd,
+  buildWebsiteJsonLd,
+  cleanDisplayText,
+  mergeInquiryCategories,
+  normalizeSocialUrl
+} from "@/lib/seo";
+import { getSiteContent, type HomeIconName, type SiteContent } from "@/lib/site-content";
 import { getWhatsAppHref } from "@/lib/site-data";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/"
+  }
+};
 
 const homeIcons: Record<HomeIconName, typeof BadgeCheck> = {
   factory: Building2,
@@ -53,7 +72,7 @@ const homeIcons: Record<HomeIconName, typeof BadgeCheck> = {
   truck: Truck
 };
 
-const heroBadges = ["Low MOQ", "OEM / ODM Available", "Fast Sample Service", "15-25 Days Lead Time"];
+const heroBadges = ["MOQ From 100 pcs", "OEM / ODM Custom", "5-7 Days Sample", "Global DDP Shipping"];
 
 const oemServiceItems = [
   { label: "Custom Logo", icon: BadgeCheck },
@@ -67,7 +86,7 @@ const oemServiceItems = [
   { label: "Quality Testing", icon: ShieldCheck }
 ];
 
-const buyerTypes = ["Fitness Brands", "Amazon Sellers", "Distributors", "Gym Chains", "Sports Stores", "Boxing Clubs"];
+const buyerTypes = ["Fitness Brands", "Amazon Sellers", "Distributors", "Gym Chains", "Yoga Studios", "Boxing Clubs"];
 
 const shippingMethods = ["FOB", "EXW", "DDP", "Sea Freight", "Air Freight", "Express"];
 
@@ -76,17 +95,26 @@ export default async function Home() {
 
   return (
     <main className="overflow-hidden">
+      <JsonLd
+        data={[
+          buildOrganizationJsonLd(content),
+          buildWebsiteJsonLd(content),
+          buildFaqJsonLd(HOME_FAQS)
+        ]}
+      />
       <ScrollAnimations />
       <SiteHeader brandName={content.brand.name} activePage="home" />
       <Hero content={content} />
       <FactoryShowcase content={content} />
       <OemServiceBand content={content} />
+      <CoreOemLines />
       <ProductSeries content={content} />
       <ProductCollections content={content} />
       <TrustPanels />
       <ServiceProcess content={content} />
+      <GuidesAndFaqBand />
       <InquirySection content={content} />
-      <Footer content={content} />
+      <SiteFooter content={content} />
     </main>
   );
 }
@@ -99,28 +127,32 @@ function Hero({ content }: { content: SiteContent }) {
         width={1672}
         height={941}
         priority
-        alt="OEM jump rope and fitness product hero display"
+        alt="OEM fitness equipment including jump ropes, massage guns, yoga mats, yoga blocks and resistance bands"
         className="hero-product absolute inset-0 h-full w-full object-cover"
         style={{ objectPosition: content.hero.imagePosition }}
       />
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,16,22,0.96),rgba(7,16,22,0.74)_42%,rgba(7,16,22,0.12)_76%,rgba(7,16,22,0.28))]" />
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,16,22,0.96),rgba(7,16,22,0.76)_46%,rgba(7,16,22,0.16)_78%,rgba(7,16,22,0.32))]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_38%,rgba(13,124,255,0.12),transparent_34%)]" />
       <div className="absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-[#071016] via-[#071016]/70 to-transparent" />
 
       <div className="section-shell relative z-10 flex min-h-screen items-center pb-36 pt-28 lg:pt-24">
         <div className="max-w-4xl">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#48a5ff]">{content.hero.eyebrow}</p>
-          <h1 className="mt-5 max-w-4xl text-4xl font-black uppercase leading-[1.04] tracking-tight text-white sm:text-6xl lg:text-7xl">
-            Build your fitness brand{" "}
-            <span className="text-[#1d82ff]">with factory-direct manufacturing</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-lg font-medium leading-8 text-white/80">
-            OEM / ODM jump ropes, kids ropes, massage guns and fitness accessories for wholesale buyers.
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#48a5ff]">
+            Fitness Equipment OEM &amp; ODM Manufacturer · Global B2B Export
           </p>
-          <div className="mt-6 grid max-w-xl grid-cols-2 gap-3 text-sm font-semibold text-white/80 sm:grid-cols-4">
+          <h1 className="mt-5 max-w-4xl text-4xl font-black uppercase leading-[1.04] tracking-tight text-white sm:text-6xl lg:text-7xl">
+            Fitness Equipment OEM{" "}
+            <span className="text-[#1d82ff]">&amp; Private Label Factory</span>
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg font-medium leading-8 text-white/82">
+            Factory-direct wholesale <strong>Jump Ropes</strong>, <strong>Massage Guns</strong>,{" "}
+            <strong>Yoga Mats</strong>, <strong>Yoga Blocks</strong> &amp; <strong>Resistance Bands</strong> for global
+            fitness brands, importers, gyms and Amazon FBA sellers.
+          </p>
+          <div className="mt-6 grid max-w-2xl grid-cols-2 gap-3 text-sm font-semibold text-white/80 sm:grid-cols-4">
             {heroBadges.map((badge) => (
               <span key={badge} className="inline-flex items-center gap-2">
-                <CheckCircle2 size={16} className="text-[#1d82ff]" />
+                <CheckCircle2 size={16} className="shrink-0 text-[#1d82ff]" />
                 {badge}
               </span>
             ))}
@@ -133,13 +165,13 @@ function Hero({ content }: { content: SiteContent }) {
               Get Factory Quote
               <ArrowRight size={18} />
             </a>
-            <a
-              href="/products"
+            <Link
+              href="/oem"
               className="inline-flex h-[52px] items-center justify-center gap-3 rounded-[6px] border border-white/30 bg-white/5 px-7 text-sm font-bold uppercase text-white backdrop-blur transition hover:border-white hover:bg-white/10"
             >
-              Product Catalog
+              Explore 5 OEM Lines
               <ArrowRight size={17} />
-            </a>
+            </Link>
           </div>
         </div>
       </div>
@@ -192,7 +224,8 @@ function FactoryShowcase({ content }: { content: SiteContent }) {
               Made for your brand.
             </h2>
             <p className="mt-4 max-w-sm text-sm leading-6 text-graphite">
-              FitGear OEM is a professional manufacturer with complete production capability, strict quality control and fast delivery support for business growth.
+              {content.brand.name} is a direct B2B fitness equipment manufacturer offering stable multi-category
+              production, strict AQL inspection, and global export logistics for overseas brands.
             </p>
             <div className="mt-5 grid gap-2.5">
               {factoryFeatures.map((item) => {
@@ -205,13 +238,13 @@ function FactoryShowcase({ content }: { content: SiteContent }) {
                 );
               })}
             </div>
-            <a
+            <Link
               href="/about"
               className="mt-6 inline-flex h-10 w-fit items-center justify-center gap-3 rounded-[6px] bg-[#0d7cff] px-5 text-xs font-black uppercase text-white transition hover:bg-[#006be6]"
             >
               View Factory Tour
               <ChevronRight size={16} />
-            </a>
+            </Link>
           </div>
 
           <div className="reveal grid gap-2">
@@ -220,7 +253,7 @@ function FactoryShowcase({ content }: { content: SiteContent }) {
                 src={content.factoryShowcase.backgroundImage}
                 width={1400}
                 height={560}
-                alt="Factory building and production capability"
+                alt="FitGear OEM factory building and fitness manufacturing facility"
                 className="aspect-[3.25/1] w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-ink/20 to-transparent" />
@@ -232,7 +265,7 @@ function FactoryShowcase({ content }: { content: SiteContent }) {
                     src={item.image}
                     width={520}
                     height={320}
-                    alt={`${item.title} factory photo`}
+                    alt={`${item.title} fitness equipment factory photo`}
                     className="aspect-[1.55/1] w-full object-cover opacity-90 transition duration-500 group-hover:scale-[1.04]"
                   />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent px-4 pb-3 pt-10">
@@ -242,7 +275,7 @@ function FactoryShowcase({ content }: { content: SiteContent }) {
               ))}
             </div>
           </div>
-      </div>
+        </div>
       </div>
     </section>
   );
@@ -254,7 +287,13 @@ function OemServiceBand({ content }: { content: SiteContent }) {
       <div className="section-shell">
         <div className="grid overflow-hidden rounded-[8px] border border-line bg-white shadow-soft lg:grid-cols-[1.45fr_0.85fr]">
           <div className="reveal p-5 sm:p-7">
-            <p className="text-sm font-black uppercase tracking-[0.04em] text-[#081422]">One-stop OEM / ODM Service</p>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-sm font-black uppercase tracking-[0.04em] text-[#081422]">One-stop OEM / ODM Service</h2>
+              <Link href="/oem" className="inline-flex items-center gap-1.5 text-xs font-black uppercase text-[#0d7cff] hover:underline">
+                View MOQ &amp; Customization Tiers
+                <ArrowRight size={14} />
+              </Link>
+            </div>
             <div className="mt-5 grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-9">
               {oemServiceItems.map((item) => {
                 const Icon = item.icon;
@@ -269,7 +308,7 @@ function OemServiceBand({ content }: { content: SiteContent }) {
               })}
             </div>
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-bold text-[#081422]">
-              {["Low MOQ", "Fast Sample", "15-25 Days Lead Time", "Flexible Payment Terms"].map((item) => (
+              {["MOQ From 100 pcs", "5-7 Days Sample", "15-25 Days Lead Time", "Amazon FBA & DDP Ready"].map((item) => (
                 <span key={item} className="inline-flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#0d7cff]" />
                   {item}
@@ -282,11 +321,63 @@ function OemServiceBand({ content }: { content: SiteContent }) {
               src={content.oem.image}
               width={900}
               height={560}
-              alt="OEM jump rope packaging and product customization"
+              alt="Private label fitness equipment packaging and custom OEM branding"
               className="absolute inset-0 h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-white/20 via-transparent to-transparent" />
           </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CoreOemLines() {
+  return (
+    <section id="core-lines" className="bg-[#f4f7fb] pb-7">
+      <div className="section-shell">
+        <div className="reveal flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+          <div>
+            <p className="text-[0.7rem] font-black uppercase tracking-[0.12em] text-[#0d7cff]">
+              Core B2B Manufacturing Programs
+            </p>
+            <h2 className="mt-1 text-2xl font-black uppercase tracking-tight text-[#081422]">
+              5 Core OEM / ODM Product Lines
+            </h2>
+          </div>
+          <Link href="/oem" className="inline-flex items-center gap-2 text-xs font-black uppercase text-[#0d7cff] hover:underline">
+            Full OEM Specifications
+            <ArrowRight size={14} />
+          </Link>
+        </div>
+
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {CORE_PRODUCT_LINES.map((line) => (
+            <Link
+              key={line.slug}
+              href={`/oem/${line.slug}`}
+              className="reveal group flex flex-col justify-between rounded-[8px] border border-line bg-white p-5 shadow-soft transition hover:-translate-y-1 hover:border-[#0d7cff]"
+            >
+              <div>
+                <p className="text-[0.68rem] font-black uppercase tracking-wider text-[#0d7cff]">
+                  {line.moqSummary.split("/")[0].trim()}
+                </p>
+                <h3 className="mt-2 text-base font-black uppercase text-[#081422] group-hover:text-[#0d7cff]">
+                  {line.shortName}
+                </h3>
+                <p className="mt-2 text-xs leading-5 text-graphite">{line.tagline}</p>
+              </div>
+              <div className="mt-4 border-t border-line pt-3">
+                <p className="text-[0.68rem] font-semibold text-graphite">
+                  {line.certifications.slice(0, 3).join(" · ")}
+                </p>
+                <span className="mt-2 inline-flex items-center gap-1.5 text-xs font-black uppercase text-[#0d7cff]">
+                  OEM Specs &amp; MOQ
+                  <ArrowRight size={13} className="transition group-hover:translate-x-1" />
+                </span>
+              </div>
+            </Link>
+          ))}
         </div>
       </div>
     </section>
@@ -304,26 +395,29 @@ function ProductSeries({ content }: { content: SiteContent }) {
         </div>
 
         <div className="mt-6 grid gap-2 md:grid-cols-3 xl:grid-cols-5">
-          {series.map((product) => (
-            <article key={product.slug} className="reveal group relative overflow-hidden rounded-[8px] bg-[#071016] shadow-soft">
-              <Image
-                src={product.image}
-                width={900}
-                height={700}
-                alt={`${product.name} product photo`}
-                className="aspect-[1.45/1] w-full object-cover opacity-80 transition duration-500 group-hover:scale-[1.04]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#071016] via-[#071016]/20 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-5">
-                <h3 className="text-lg font-black uppercase text-white">{product.name}</h3>
-                <p className="mt-1 line-clamp-1 text-xs text-white/70">{product.description}</p>
-                <Link href={product.href} aria-label={`View more about ${product.name}`} className="mt-4 inline-flex items-center gap-2 text-xs font-black uppercase text-[#48a5ff]">
-                  View More
-                  <ArrowRight size={14} />
-                </Link>
-              </div>
-            </article>
-          ))}
+          {series.map((product) => {
+            const cleanName = cleanDisplayText(product.name);
+            return (
+              <article key={product.slug} className="reveal group relative overflow-hidden rounded-[8px] bg-[#071016] shadow-soft">
+                <Image
+                  src={product.image}
+                  width={900}
+                  height={700}
+                  alt={`${cleanName} OEM wholesale product`}
+                  className="aspect-[1.45/1] w-full object-cover opacity-80 transition duration-500 group-hover:scale-[1.04]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#071016] via-[#071016]/20 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-5">
+                  <h3 className="text-lg font-black uppercase text-white">{cleanName}</h3>
+                  <p className="mt-1 line-clamp-1 text-xs text-white/70">{product.description}</p>
+                  <Link href={product.href} aria-label={`View more about ${cleanName}`} className="mt-4 inline-flex items-center gap-2 text-xs font-black uppercase text-[#48a5ff]">
+                    View More
+                    <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -382,10 +476,10 @@ function ProductGridPanel({
             className="flex min-h-[17rem] flex-col overflow-hidden rounded-[8px] border border-line bg-[#f8fafc] text-center transition hover:-translate-y-1 hover:shadow-soft"
           >
             <div className="h-40 w-full bg-white">
-              <Image src={item.image} width={420} height={320} alt={`${item.name} product`} className="h-full w-full object-cover" />
+              <Image src={item.image} width={420} height={320} alt={`${cleanDisplayText(item.name)} wholesale OEM model`} className="h-full w-full object-cover" />
             </div>
             <div className="flex flex-1 flex-col justify-end p-3">
-              <h3 className="flex min-h-16 items-center justify-center text-sm font-bold leading-5 text-[#081422]">{item.name}</h3>
+              <h3 className="flex min-h-16 items-center justify-center text-sm font-bold leading-5 text-[#081422]">{cleanDisplayText(item.name)}</h3>
               <p className="mt-1 min-h-5 text-xs font-semibold text-graphite">{item.code || "OEM"}</p>
             </div>
           </Link>
@@ -412,19 +506,23 @@ function TrustPanels() {
               </div>
             ))}
           </div>
-          <p className="mt-5 text-sm leading-6 text-graphite">We have long-term cooperation with customers from 100+ countries around the world.</p>
+          <p className="mt-5 text-sm leading-6 text-graphite">
+            Long-term OEM supply across North America, Europe, UK, Australia, Middle East &amp; Latin America (excluding mainland China).
+          </p>
         </article>
 
         <article className="reveal rounded-[8px] border border-line bg-white p-6 shadow-soft">
-          <h2 className="text-lg font-black uppercase text-[#081422]">Certifications</h2>
-          <div className="mt-6 grid grid-cols-4 gap-3">
-            {["ISO", "BSCI", "CE", "RoHS"].map((cert) => (
-              <div key={cert} className="flex h-16 items-center justify-center rounded-[8px] border border-line bg-[#f8fafc] text-xl font-black text-[#081422]">
+          <h2 className="text-lg font-black uppercase text-[#081422]">Certifications &amp; Compliance</h2>
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {["ISO 9001", "BSCI", "CE / FCC", "RoHS / REACH"].map((cert) => (
+              <div key={cert} className="flex h-16 items-center justify-center rounded-[8px] border border-line bg-[#f8fafc] px-2 text-center text-xs font-black text-[#081422]">
                 {cert}
               </div>
             ))}
           </div>
-          <p className="mt-5 text-sm leading-6 text-graphite">Products meet international quality standards and can support export documentation needs.</p>
+          <p className="mt-5 text-sm leading-6 text-graphite">
+            Export compliance documentation including CE, FCC, RoHS, UN38.3 (massage guns), REACH &amp; SGS (yoga &amp; resistance gear).
+          </p>
         </article>
 
         <article className="reveal relative overflow-hidden rounded-[8px] border border-line bg-white p-6 shadow-soft">
@@ -488,65 +586,101 @@ function ServiceProcess({ content }: { content: SiteContent }) {
           <div className="mx-auto mt-3 h-1 w-20 rounded-full bg-[#0d7cff]" />
         </div>
 
-        <div className="mt-12 hidden grid-cols-5 items-start gap-10 lg:grid">
-          {content.serviceProcess.steps.map((step, index) => (
-            <div key={`${step.number}-${step.title}`} className="relative">
-              <ProcessStep step={step} />
-              {index < content.serviceProcess.steps.length - 1 ? (
-                <div className="absolute left-[calc(100%+0.9rem)] top-8 flex h-16 -translate-y-1/2 items-center justify-center text-[#0d7cff]">
-                  <ArrowRight size={28} strokeWidth={2.2} />
+        <ol className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:mt-12 lg:grid-cols-5 lg:gap-10">
+          {content.serviceProcess.steps.map((step, index) => {
+            const Icon = homeIcons[step.icon] || BadgeCheck;
+            return (
+              <li key={`${step.number}-${step.title}`} className="reveal relative flex flex-col items-start text-left lg:items-center lg:text-center">
+                <div className="flex h-16 w-16 items-center justify-center rounded-[8px] bg-[#f7faff] text-[#0d7cff] lg:bg-transparent">
+                  <Icon size={40} strokeWidth={1.9} />
                 </div>
-              ) : null}
+                <p className="mt-3 text-lg font-bold leading-none text-ink">{step.number}</p>
+                <h3 className="mt-1 text-sm font-bold text-ink">{step.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-graphite lg:max-w-56">{step.description}</p>
+                {index < content.serviceProcess.steps.length - 1 ? (
+                  <div aria-hidden="true" className="absolute left-[calc(100%+0.75rem)] top-8 hidden h-16 -translate-y-1/2 items-center justify-center text-[#0d7cff] lg:flex">
+                    <ArrowRight size={24} strokeWidth={2.2} />
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function GuidesAndFaqBand() {
+  const featuredGuides = BUYER_GUIDES.slice(0, 3);
+
+  return (
+    <section className="border-t border-line bg-[#f4f7fb] py-14 sm:py-16">
+      <div className="section-shell grid gap-12">
+        <div>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-[0.7rem] font-black uppercase tracking-[0.12em] text-[#0d7cff]">B2B Sourcing Resources</p>
+              <h2 className="mt-1 text-2xl font-black uppercase tracking-tight text-[#081422]">
+                OEM Buyer Guides &amp; Compliance Playbooks
+              </h2>
             </div>
-          ))}
+            <Link href="/guides" className="inline-flex items-center gap-2 text-xs font-black uppercase text-[#0d7cff] hover:underline">
+              View All Buyer Guides
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {featuredGuides.map((guide) => (
+              <Link
+                key={guide.slug}
+                href={`/guides/${guide.slug}`}
+                className="group flex flex-col justify-between rounded-[8px] border border-line bg-white p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-[#0d7cff]"
+              >
+                <div>
+                  <p className="text-[0.7rem] font-black uppercase tracking-wider text-[#0d7cff]">{guide.category}</p>
+                  <h3 className="mt-2 text-base font-black leading-snug text-[#081422] group-hover:text-[#0d7cff]">
+                    {guide.shortTitle}
+                  </h3>
+                  <p className="mt-2 line-clamp-3 text-xs leading-5 text-graphite">{guide.description}</p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-black uppercase text-[#0d7cff]">
+                  Read Guide
+                  <ArrowRight size={13} />
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-10 grid gap-4 lg:hidden">
-          {content.serviceProcess.steps.map((step, index) => (
-            <div key={`${step.number}-${step.title}`} className="reveal grid grid-cols-[auto_1fr] gap-4">
-              <div className="flex flex-col items-center">
-                <div className="h-3 w-3 rounded-full bg-[#0d7cff]" />
-                {index < content.serviceProcess.steps.length - 1 ? <div className="mt-2 h-full min-h-16 w-px bg-line" /> : null}
-              </div>
-              <ProcessStep step={step} align="left" />
-            </div>
-          ))}
+        <div>
+          <p className="text-[0.7rem] font-black uppercase tracking-[0.12em] text-[#0d7cff]">Wholesale &amp; OEM FAQ</p>
+          <h2 className="mt-1 text-2xl font-black uppercase tracking-tight text-[#081422]">
+            Common Questions From Overseas B2B Buyers
+          </h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {HOME_FAQS.map((faq) => (
+              <article key={faq.question} className="rounded-[8px] border border-line bg-white p-5 shadow-soft">
+                <h3 className="flex items-start gap-2 text-sm font-bold text-[#081422] sm:text-base">
+                  <BadgeCheck size={18} className="mt-0.5 shrink-0 text-[#0d7cff]" />
+                  <span>{faq.question}</span>
+                </h3>
+                <p className="mt-2.5 text-sm leading-6 text-graphite">{faq.answer}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function ProcessStep({
-  step,
-  align = "center"
-}: {
-  step: SiteContent["serviceProcess"]["steps"][number];
-  align?: "center" | "left";
-}) {
-  const Icon = homeIcons[step.icon] || BadgeCheck;
-
-  return (
-    <article
-      className={`reveal flex flex-col ${
-        align === "center" ? "min-h-48 items-center text-center" : "text-left"
-      }`}
-    >
-      <div
-        className={`flex h-16 w-16 items-center justify-center text-[#0d7cff] ${
-          align === "center" ? "mx-auto" : ""
-        }`}
-      >
-        <Icon size={46} strokeWidth={1.9} />
-      </div>
-      <p className="mt-3 text-lg font-bold leading-none text-ink">{step.number}</p>
-      <h3 className="mt-1 text-sm font-bold text-ink">{step.title}</h3>
-      <p className="mt-5 max-w-56 text-sm leading-6 text-graphite">{step.description}</p>
-    </article>
-  );
-}
-
 function InquirySection({ content }: { content: SiteContent }) {
+  const categories = mergeInquiryCategories(content.homeProducts.categories.map(({ name }) => name));
+  const tiktokUrl = normalizeSocialUrl(content.brand.tiktok, "tiktok");
+  const instagramUrl = normalizeSocialUrl(content.brand.instagram, "instagram");
+  const facebookUrl = normalizeSocialUrl(content.brand.facebook, "facebook");
+
   return (
     <section id="inquiry" className="bg-mist py-24 sm:py-32">
       <div className="section-shell grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
@@ -587,17 +721,17 @@ function InquirySection({ content }: { content: SiteContent }) {
             </div>
             <span className="inline-flex items-center gap-2">
               <Truck size={18} />
-              Global shipping support
+              Global DDP / FOB / EXW shipping support
             </span>
           </div>
           <div className="mt-7 flex items-center gap-3">
-            <SocialLink href={content.brand.tiktok} label="TikTok">
+            <SocialLink href={tiktokUrl} label="TikTok">
               <TikTokIcon />
             </SocialLink>
-            <SocialLink href={content.brand.instagram} label="Instagram">
+            <SocialLink href={instagramUrl} label="Instagram">
               <InstagramIcon />
             </SocialLink>
-            <SocialLink href={content.brand.facebook} label="Facebook">
+            <SocialLink href={facebookUrl} label="Facebook">
               <FacebookIcon />
             </SocialLink>
           </div>
@@ -612,7 +746,7 @@ function InquirySection({ content }: { content: SiteContent }) {
               className="h-full w-full object-cover"
             />
           </div>
-          <InquiryForm compact categories={content.homeProducts.categories.map(({ name }) => name)} />
+          <InquiryForm compact categories={categories} whatsappNumber={content.brand.whatsapp} />
         </div>
       </div>
     </section>
@@ -664,131 +798,5 @@ function FacebookIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="currentColor">
       <path d="M14.3 8.4V6.9c0-.7.5-.9 1-.9h1.8V3.1c-.3 0-1.5-.1-2.8-.1-2.8 0-4.7 1.7-4.7 4.8v.6H6.9v3.2h2.7V21h3.5v-9.4h2.9l.5-3.2h-3.4Z" />
     </svg>
-  );
-}
-
-function Footer({ content }: { content: SiteContent }) {
-  const { series } = getProductCatalog(content);
-  const quickLinks = [
-    { label: "Home", href: "/" },
-    { label: "About Us", href: "/about" },
-    { label: "Products", href: "/products" },
-    { label: "OEM/ODM", href: "#oem" },
-    { label: "Factory", href: "#factory" },
-    { label: "Contact Us", href: "#inquiry" }
-  ];
-
-  return (
-    <footer className="relative overflow-hidden bg-ink text-white">
-      <Image
-        src="/images/training-set.jpg"
-        width={1600}
-        height={900}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full object-cover opacity-[0.18]"
-      />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#071016]/96 via-[#071016]/92 to-[#071016]/96" />
-      <div className="absolute inset-x-0 top-0 h-px bg-white/12" />
-
-      <div className="section-shell relative z-10 py-14 sm:py-16">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.45fr_0.9fr_1fr_1.5fr_1.35fr]">
-          <div>
-            <a href="/" className="text-2xl font-black uppercase italic tracking-tight text-white sm:text-3xl">
-              {content.brand.name}
-            </a>
-            <p className="mt-6 max-w-sm text-sm leading-7 text-white/70">
-              {content.brand.name} is a professional OEM/ODM supplier for jump ropes, fitness accessories and wholesale private-label programs.
-            </p>
-            <div className="mt-7 flex items-center gap-3">
-              <FooterSocialLink href={content.brand.facebook} label="Facebook">
-                <FacebookIcon />
-              </FooterSocialLink>
-              <FooterSocialLink href={content.brand.instagram} label="Instagram">
-                <InstagramIcon />
-              </FooterSocialLink>
-              <FooterSocialLink href={content.brand.tiktok} label="TikTok">
-                <TikTokIcon />
-              </FooterSocialLink>
-            </div>
-          </div>
-
-          <FooterColumn title="Quick Links">
-            {quickLinks.map((link) => (
-              <a key={link.label} href={link.href} className="footer-link">
-                {link.label}
-              </a>
-            ))}
-          </FooterColumn>
-
-          <FooterColumn title="Products">
-            {series.map((product) => (
-              <Link key={product.slug} href={product.href} className="footer-link">
-                {product.name}
-              </Link>
-            ))}
-          </FooterColumn>
-
-          <FooterColumn title="Contact Us">
-            <div className="grid gap-3 text-sm leading-6 text-white/70">
-              <TrackedLink
-                href={`mailto:${content.brand.email}`}
-                eventProperties={{ contact_method: "email", location: "footer" }}
-                className="transition hover:text-white"
-              >
-                Email: {content.brand.email}
-              </TrackedLink>
-              <TrackedLink
-                href={getWhatsAppHref(undefined, content.brand.whatsapp)}
-                target="_blank"
-                rel="noreferrer"
-                eventProperties={{ contact_method: "whatsapp", location: "footer" }}
-                className="transition hover:text-white"
-              >
-                WhatsApp: {content.brand.whatsapp}
-              </TrackedLink>
-              <p>OEM Service: Custom logo, color, packaging and bulk production support.</p>
-              <p>Global shipping support for wholesale buyers.</p>
-            </div>
-          </FooterColumn>
-
-          <FooterColumn title="Newsletter">
-            <p className="text-sm leading-6 text-white/70">Subscribe to get product updates and OEM supply notes.</p>
-            <FooterSubscribeForm />
-          </FooterColumn>
-        </div>
-
-        <div className="mt-12 border-t border-white/10 pt-6 text-center text-sm text-white/60">
-          © 2026 {content.brand.name}. All Rights Reserved.
-        </div>
-      </div>
-    </footer>
-  );
-}
-
-function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div>
-      <h2 className="text-sm font-bold uppercase tracking-[0.08em] text-white">{title}</h2>
-      <div className="mt-6 grid gap-3 text-sm text-white/70">{children}</div>
-    </div>
-  );
-}
-
-function FooterSocialLink({ href, label, children }: { href: string; label: string; children: ReactNode }) {
-  if (!href) return null;
-
-  return (
-    <TrackedLink
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={label}
-      title={label}
-      eventProperties={{ contact_method: label.toLowerCase(), location: "footer" }}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/80 transition hover:-translate-y-0.5 hover:border-[#0d7cff] hover:bg-[#0d7cff] hover:text-white"
-    >
-      {children}
-    </TrackedLink>
   );
 }

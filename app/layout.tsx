@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script";
+import { getSiteUrl } from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({
@@ -10,16 +11,50 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: "Wholesale Jump Ropes Manufacturer | Custom Speed Jump Rope Supplier",
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: "Fitness Equipment OEM Manufacturer | Jump Ropes, Massage Guns, Yoga Mats & Resistance Bands | FitGear OEM",
+    template: "%s | FitGear OEM"
+  },
   description:
-    "Professional jump ropes for overseas wholesale buyers, fitness brands, gyms, boxing clubs and OEM packaging programs.",
+    "Factory-direct B2B OEM/ODM fitness equipment manufacturer serving global buyers outside China. Wholesale jump ropes, massage guns, yoga mats, yoga blocks & resistance bands with low MOQ, custom logo/packaging, CE/FCC/RoHS/REACH support & DDP shipping.",
+  keywords: [
+    "fitness equipment OEM manufacturer",
+    "private label fitness accessories supplier",
+    "wholesale jump rope manufacturer",
+    "OEM ODM massage gun factory",
+    "custom yoga mat manufacturer",
+    "wholesale yoga block supplier",
+    "resistance bands OEM manufacturer",
+    "Amazon FBA fitness products wholesale"
+  ],
+  alternates: {
+    canonical: "/"
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1
+    }
+  },
   openGraph: {
-    title: "Wholesale Jump Ropes Manufacturer | Custom Speed Jump Rope Supplier",
+    title: "Fitness Equipment OEM Manufacturer | Jump Ropes, Massage Guns, Yoga Mats & Resistance Bands",
     description:
-      "Factory-direct custom jump ropes with OEM colors, logo printing, retail packaging and bulk inquiry support.",
+      "Factory-direct private label jump ropes, massage guns, yoga mats, yoga blocks & resistance bands with low MOQ, custom packaging & global DDP shipping.",
     images: ["/images/hero-jump-rope.jpg"],
-    type: "website"
+    type: "website",
+    siteName: "FitGear OEM"
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Fitness Equipment OEM Manufacturer | FitGear OEM",
+    description:
+      "Wholesale OEM/ODM jump ropes, massage guns, yoga mats, yoga blocks & resistance bands for global B2B brands and importers.",
+    images: ["/images/hero-jump-rope.jpg"]
   }
 };
 

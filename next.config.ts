@@ -6,6 +6,7 @@ initOpenNextCloudflareForDev();
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname),
+  poweredByHeader: false,
   images: {
     remotePatterns: [
       {
@@ -14,6 +15,17 @@ const nextConfig: NextConfig = {
       }
     ],
     formats: ["image/avif", "image/webp"]
+  },
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" }
+        ]
+      }
+    ];
   }
 };
 
