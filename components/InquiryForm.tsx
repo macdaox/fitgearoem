@@ -16,14 +16,16 @@ export function InquiryForm({
   compact = false,
   categories,
   initialCategory,
-  initialProductType
+  initialProductType,
+  whatsappNumber
 }: {
   compact?: boolean;
   categories: string[];
   initialCategory?: string;
   initialProductType?: string;
+  whatsappNumber?: string;
 }) {
-  const categoryOptions = [...new Set(categories.map((name) => name.trim()).filter(Boolean))];
+  const categoryOptions = [...new Set(categories.map((name) => name.replace(/\s+/g, " ").trim()).filter(Boolean))];
   const [state, setState] = useState<SubmitState>("idle");
   const [message, setMessage] = useState("");
   const [phoneFieldKey, setPhoneFieldKey] = useState(0);
@@ -91,9 +93,17 @@ export function InquiryForm({
           <Field label="WhatsApp" name="whatsapp" type="tel" maxLength={80} />
         </div>
         <SelectField label="Product Category" name="productCategory" defaultValue={initialCategory} options={[...new Set([...categoryOptions, "Other"])]} />
-        <Field label="Product Type" name="productType" defaultValue={initialProductType} placeholder="e.g. Digital jump rope" maxLength={140} />
+        <Field label="Product Type" name="productType" defaultValue={initialProductType} placeholder="e.g. TPE yoga mat, massage gun, speed rope" maxLength={140} />
         <SelectField label="Buyer Type" name="buyerType" options={buyerTypes} />
         <Field label="Required Quantity (units)" name="quantity" placeholder="e.g. 500" inputMode="numeric" pattern="[1-9][0-9]*" maxLength={80} />
+        <div className="md:col-span-2">
+          <Field
+            label="Target Country & Customization Notes (Optional)"
+            name="message"
+            placeholder="e.g. Ship to USA / EU, custom logo + retail box, sample needed"
+            maxLength={500}
+          />
+        </div>
       </div>
 
       <button
@@ -114,7 +124,12 @@ export function InquiryForm({
           <p>{message}</p>
           {state === "success" ? (
             <TrackedLink
-              href={getWhatsAppHref()}
+              href={getWhatsAppHref(
+                initialProductType
+                  ? `Hello, I just submitted an inquiry for ${initialProductType} and would like a wholesale OEM quote.`
+                  : undefined,
+                whatsappNumber
+              )}
               target="_blank"
               rel="noreferrer"
               eventName="Contact"

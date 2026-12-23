@@ -165,17 +165,18 @@ let cachedSiteContent: { content: SiteContent; expiresAt: number } | null = null
 
 export const defaultSiteContent: SiteContent = {
   brand: {
-    name: "ApexRope Supply",
-    email: "sales@example.com",
-    whatsapp: "15551234567",
-    instagram: "https://instagram.com/",
-    tiktok: "https://www.tiktok.com/",
+    name: "FitGear OEM",
+    email: "sales@fitgearoem.com",
+    whatsapp: "8615618675393",
+    instagram: "https://instagram.com/fitgearoem",
+    tiktok: "https://www.tiktok.com/@fitgearoem",
     facebook: "https://www.facebook.com/"
   },
   hero: {
-    eyebrow: "Wholesale Jump Rope Manufacturer",
-    title: "Built for Speed. Designed for Performance.",
-    description: "Professional jump ropes for fitness brands, gyms, boxing clubs and wholesale buyers.",
+    eyebrow: "Fitness Equipment OEM & ODM Manufacturer",
+    title: "Fitness Equipment OEM & Private Label Manufacturer",
+    description:
+      "Factory-direct wholesale jump ropes, massage guns, yoga mats, yoga blocks & resistance bands for global brands, importers, gyms and Amazon sellers.",
     image: "/images/hero-jump-rope.jpg",
     imagePosition: "68% 50%"
   },
@@ -300,29 +301,29 @@ export const defaultSiteContent: SiteContent = {
     categoriesTitle: "Our Product Categories",
     categories: [
       {
-        name: "Speed Jump Rope",
-        description: "Fast rotation, light cable and precise grip for cardio training.",
+        name: "Jump Ropes",
+        description: "Speed, digital counter, weighted, boxing & kids OEM jump ropes.",
         image: "/images/hero-jump-rope.jpg"
       },
       {
-        name: "Boxing Jump Rope",
-        description: "Balanced rope feel for footwork drills and boxing club programs.",
-        image: "/images/detail-grip.jpg"
+        name: "Massage Guns",
+        description: "Brushless deep-tissue & mini travel percussion massagers with CE/FCC/RoHS.",
+        image: "/images/Massage gun.png"
       },
       {
-        name: "Weighted Jump Rope",
-        description: "Training-focused build for strength, conditioning and retail bundles.",
-        image: "/images/weighted-rope.jpg"
+        name: "Yoga Mats",
+        description: "Eco TPE, PU natural rubber, cork & NBR custom private-label mats.",
+        image: "/images/training-set.jpg"
       },
       {
-        name: "Kids Jump Rope",
-        description: "Soft colors and adjustable length for school sports and youth fitness.",
-        image: "/images/kids-rope.jpg"
-      },
-      {
-        name: "Custom OEM Jump Rope",
-        description: "Private label rope sets with custom colors, packaging and accessories.",
+        name: "Yoga Blocks",
+        description: "High-density EVA foam & natural cork blocks with debossed logos.",
         image: "/images/product-pack.jpg"
+      },
+      {
+        name: "Resistance Bands & Pullers",
+        description: "Fabric glute bands, latex/TPE loops, tube sets & chest expanders.",
+        image: "/images/oem-colors.jpg"
       }
     ],
     featuredTitle: "Featured Products",
